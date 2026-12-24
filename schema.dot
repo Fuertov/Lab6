@@ -1,0 +1,55 @@
+digraph Club {
+    graph [rankdir=TB, bgcolor="white", nodesep=0.4, ranksep=0.65, pad=0.18, dpi=180];
+    node [shape=plain, fontname="DejaVu Sans", fontsize=11];
+    edge [fontname="DejaVu Sans", fontsize=10, color="#52657d", arrowhead=vee];
+    clients [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#52657d">
+       <TR><TD BGCOLOR="#e1e9f2"><B>clients (Клиенты)</B></TD></TR>
+       <TR><TD ALIGN="LEFT">PK id: SERIAL</TD></TR>
+       <TR><TD ALIGN="LEFT">full_name: VARCHAR(150)</TD></TR>
+       <TR><TD ALIGN="LEFT">phone: VARCHAR(30), UNIQUE</TD></TR>
+       <TR><TD ALIGN="LEFT">registered_at: DATE</TD></TR>
+      </TABLE>>];
+    computers [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#52657d">
+       <TR><TD BGCOLOR="#e1e9f2"><B>computers (Компьютеры)</B></TD></TR>
+       <TR><TD ALIGN="LEFT">PK id: SERIAL</TD></TR>
+       <TR><TD ALIGN="LEFT">number: INT, UNIQUE</TD></TR>
+       <TR><TD ALIGN="LEFT">zone: VARCHAR(60)</TD></TR>
+       <TR><TD ALIGN="LEFT">specs: VARCHAR(200)</TD></TR>
+       <TR><TD ALIGN="LEFT">enabled: BOOLEAN</TD></TR>
+      </TABLE>>];
+    tariffs [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#52657d">
+       <TR><TD BGCOLOR="#e1e9f2"><B>tariffs (Тарифы)</B></TD></TR>
+       <TR><TD ALIGN="LEFT">PK id: SERIAL</TD></TR>
+       <TR><TD ALIGN="LEFT">name: VARCHAR(80), UNIQUE</TD></TR>
+       <TR><TD ALIGN="LEFT">price_per_hour: NUMERIC(10,2)</TD></TR>
+       <TR><TD ALIGN="LEFT">active: BOOLEAN</TD></TR>
+      </TABLE>>];
+    sessions [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#52657d">
+       <TR><TD BGCOLOR="#d4e5e3"><B>sessions (Сеансы)</B></TD></TR>
+       <TR><TD ALIGN="LEFT">PK id: SERIAL</TD></TR>
+       <TR><TD PORT="client" ALIGN="LEFT">FK client_id: INT</TD></TR>
+       <TR><TD PORT="computer" ALIGN="LEFT">FK computer_id: INT</TD></TR>
+       <TR><TD PORT="tariff" ALIGN="LEFT">FK tariff_id: INT</TD></TR>
+       <TR><TD ALIGN="LEFT">started_at: TIMESTAMP</TD></TR>
+       <TR><TD ALIGN="LEFT">ended_at: TIMESTAMP, NULL</TD></TR>
+       <TR><TD ALIGN="LEFT">hourly_rate_at_start: NUMERIC(10,2)</TD></TR>
+      </TABLE>>];
+    payments [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#52657d">
+       <TR><TD BGCOLOR="#e1e9f2"><B>payments (Платежи)</B></TD></TR>
+       <TR><TD ALIGN="LEFT">PK id: SERIAL</TD></TR>
+       <TR><TD ALIGN="LEFT">FK session_id: INT</TD></TR>
+       <TR><TD ALIGN="LEFT">paid_at: TIMESTAMP</TD></TR>
+       <TR><TD ALIGN="LEFT">amount: NUMERIC(10,2)</TD></TR>
+       <TR><TD ALIGN="LEFT">method: VARCHAR(20)</TD></TR>
+      </TABLE>>];
+    {rank=same; clients; computers; tariffs;}
+    clients -> sessions [label="1 : N"];
+    computers -> sessions [label="1 : N"];
+    tariffs -> sessions [label="1 : N"];
+    sessions -> payments [label="1 : N"];
+}
