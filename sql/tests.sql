@@ -25,7 +25,7 @@ BEGIN
     END IF;
     RAISE NOTICE '2 активных сеанса, 7 свободных ПК, выручка 2210 руб. — OK';
 
-    INSERT INTO clients(full_name, phone) VALUES ('Тестовый клиент', 'TEST-001')
+    INSERT INTO clients(full_name, phone) VALUES ('Тестовый клиент', '999-001')
     RETURNING id INTO test_id;
     UPDATE clients SET full_name='Изменённый клиент' WHERE id=test_id;
     IF NOT EXISTS (SELECT 1 FROM clients WHERE id=test_id AND full_name='Изменённый клиент') THEN
@@ -36,6 +36,27 @@ BEGIN
         RAISE EXCEPTION 'Ошибка удаления записи';
     END IF;
     RAISE NOTICE 'Добавление, изменение, удаление — OK';
+
+    BEGIN
+        INSERT INTO clients(full_name, phone) VALUES ('76594', '999-002');
+        RAISE EXCEPTION 'Имя из цифр должно быть запрещено';
+    EXCEPTION WHEN check_violation THEN
+        RAISE NOTICE 'Некорректное имя запрещено — OK';
+    END;
+
+    BEGIN
+        INSERT INTO clients(full_name, phone) VALUES ('Тестовый клиент', 'abc');
+        RAISE EXCEPTION 'Некорректный телефон должен быть запрещён';
+    EXCEPTION WHEN check_violation THEN
+        RAISE NOTICE 'Некорректный телефон запрещён — OK';
+    END;
+
+    BEGIN
+        UPDATE clients SET full_name='76594' WHERE id=1;
+        RAISE EXCEPTION 'Некорректное изменение имени должно быть запрещено';
+    EXCEPTION WHEN check_violation THEN
+        RAISE NOTICE 'Некорректное изменение имени запрещено — OK';
+    END;
 
     BEGIN
         INSERT INTO sessions(client_id, computer_id, tariff_id) VALUES (1, 7, 1);

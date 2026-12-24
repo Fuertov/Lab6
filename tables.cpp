@@ -15,6 +15,7 @@
 #include <QMessageBox>
 #include <QMetaType>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QSpinBox>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -338,6 +339,20 @@ void Window::editRecord(int index, bool adding) {
         }
         QVariantMap values;
         for (const Field &field : fields) values.insert(field.name, field.value());
+        if (index == 0) {
+            const QRegularExpression namePattern(QStringLiteral("^[A-Za-zА-Яа-яЁё]+([ -][A-Za-zА-Яа-яЁё]+)*$"));
+            const QRegularExpression phonePattern(QStringLiteral("^([0-9]{3}-[0-9]{3}|[+]?[0-9]{10,15})$"));
+            if (!namePattern.match(values.value("full_name").toString()).hasMatch()) {
+                QMessageBox::warning(&dialog, "Ошибка ввода",
+                    "Имя должно содержать только буквы, разделённые пробелом или дефисом.");
+                return;
+            }
+            if (!phonePattern.match(values.value("phone").toString()).hasMatch()) {
+                QMessageBox::warning(&dialog, "Ошибка ввода",
+                    "Введите 10–15 цифр (можно с +) или учебный номер 000-101.");
+                return;
+            }
+        }
         if (saveRecord(index, id, values)) dialog.accept();
     });
     if (dialog.exec() == QDialog::Accepted && refreshTables())

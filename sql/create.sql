@@ -4,7 +4,9 @@ CREATE TABLE clients (
     id SERIAL PRIMARY KEY,
     full_name VARCHAR(150) NOT NULL CHECK (btrim(full_name) <> ''),
     phone VARCHAR(30) NOT NULL UNIQUE CHECK (btrim(phone) <> ''),
-    registered_at DATE NOT NULL DEFAULT CURRENT_DATE
+    registered_at DATE NOT NULL DEFAULT CURRENT_DATE,
+    CONSTRAINT clients_name_format CHECK (full_name COLLATE "C" ~ '^[A-Za-zА-Яа-яЁё]+([ -][A-Za-zА-Яа-яЁё]+)*$'),
+    CONSTRAINT clients_phone_format CHECK (phone COLLATE "C" ~ '^([0-9]{3}-[0-9]{3}|[+]?[0-9]{10,15})$')
 );
 
 CREATE TABLE computers (
